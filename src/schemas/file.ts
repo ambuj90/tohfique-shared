@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
-export const FILE_KINDS = ['image', 'video', 'audio', 'pdf', 'document', 'archive', 'other'] as const;
+export const FILE_KINDS = [
+  'image',
+  'video',
+  'audio',
+  'pdf',
+  'document',
+  'archive',
+  'other',
+] as const;
 
 export const listFilesQuerySchema = z.object({
   kind: z.enum(FILE_KINDS).optional(),

@@ -302,3 +302,25 @@ export interface ThreadListItem {
   };
   state: ThreadState;
 }
+
+/** A message search hit with where it was said. */
+export interface MessageSearchHit {
+  message: Message;
+  conversation: {
+    id: string;
+    kind: ConversationKind;
+    name: string | null;
+    visibility: RoomVisibility | null;
+  };
+}
+
+export interface SearchResults {
+  messages: MessageSearchHit[];
+  /** Pass back as `cursor` for more message results; null when there are none. */
+  nextCursor: string | null;
+  rooms: RoomSummary[];
+  people: PublicUser[];
+  files: WorkspaceFile[];
+  /** Profiles referenced by the message hits. */
+  users: PublicUser[];
+}
