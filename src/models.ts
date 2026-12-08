@@ -57,6 +57,8 @@ export interface SelfUser extends PublicUser {
   availability: AvailabilityMode;
   preferences: UserPreferences;
   createdAt: string;
+  /** True for a temporary public-demo visitor (sandboxed, deleted after a day). */
+  isDemo: boolean;
 }
 
 /** Returned by signup, login and refresh. The refresh token travels as an httpOnly cookie. */

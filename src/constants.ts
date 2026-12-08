@@ -62,3 +62,6 @@ export const REALTIME_NAMESPACE = '/rt';
 
 /** Base path of the versioned REST API. */
 export const API_BASE_PATH = '/api/v1';
+
+/** How long a public demo sandbox lives before it is deleted. */
+export const DEMO_SANDBOX_HOURS = 24;
