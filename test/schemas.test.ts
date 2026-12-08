@@ -20,6 +20,7 @@ import {
   sendMessageSchema,
   parseMentions,
   emojiSchema,
+  createCircleSchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -188,5 +189,20 @@ describe('messages', () => {
     expect(emojiSchema.safeParse('👍').success).toBe(true);
     expect(emojiSchema.safeParse(':party_parrot:').success).toBe(true);
     expect(emojiSchema.safeParse('<b>').success).toBe(false);
+  });
+});
+
+describe('circles', () => {
+  const id = (n: number) => n.toString(16).padStart(24, '0');
+  it('needs at least two other people and caps size', () => {
+    expect(createCircleSchema.safeParse({ memberIds: [id(1)] }).success).toBe(false);
+    expect(createCircleSchema.parse({ memberIds: [id(1), id(2)] })).toEqual({
+      name: '',
+      memberIds: [id(1), id(2)],
+    });
+    expect(
+      createCircleSchema.safeParse({ memberIds: Array.from({ length: 15 }, (_, i) => id(i + 1)) })
+        .success,
+    ).toBe(false);
   });
 });

@@ -188,6 +188,21 @@ export interface RoomDetail extends RoomSummary {
   };
 }
 
+/**
+ * A Direct conversation (1:1, or yourself for notes) or a Circle (small group).
+ * `members` are the *other* participants; `name` is set only for named circles.
+ */
+export interface DirectSummary extends Conversation {
+  kind: 'dm' | 'circle';
+  members: PublicUser[];
+  /** True for the 1:1 with yourself ("Notes to self"). */
+  isSelf: boolean;
+  membership: ConversationMembershipState | null;
+  /** False when the other person left the workspace (read-only). */
+  canPost: boolean;
+  createdBy: string;
+}
+
 export interface RoomMemberInfo {
   user: PublicUser;
   role: ConversationMemberRole;
@@ -229,7 +244,8 @@ export interface SystemEvent {
     | 'topic_changed'
     | 'description_changed'
     | 'archived'
-    | 'unarchived';
+    | 'unarchived'
+    | 'circle_created';
   data?: Record<string, string | string[] | null>;
 }
 
