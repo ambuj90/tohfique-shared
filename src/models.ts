@@ -344,3 +344,40 @@ export interface AppNotification {
   readAt: string | null;
   createdAt: string;
 }
+
+export const AUDIT_ACTIONS = [
+  'workspace.updated',
+  'workspace.icon_changed',
+  'workspace.ownership_transferred',
+  'member.role_changed',
+  'member.removed',
+  'invite.created',
+  'invite.revoked',
+  'room.archived',
+  'room.unarchived',
+  'room.deleted',
+  'room.member_removed',
+  'message.moderated',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+/** One admin-visible record of a sensitive change. */
+export interface AuditEntry {
+  id: string;
+  action: AuditAction;
+  actorId: string;
+  targetType: 'workspace' | 'member' | 'invite' | 'room' | 'message' | null;
+  targetId: string | null;
+  /** Small, non-sensitive details (e.g. the new role, changed setting names). */
+  meta: Record<string, unknown>;
+  createdAt: string;
+}
+
+/** Workspace activity at a glance (admins). */
+export interface WorkspaceStats {
+  members: { total: number; admins: number; guests: number; activeLast7d: number };
+  rooms: { total: number; public: number; private: number; archived: number };
+  messages: { last7d: number; last30d: number; perDay: Array<{ date: string; count: number }> };
+  files: { count: number; bytes: number };
+  topRooms: Array<{ id: string; name: string; messages: number }>;
+}
