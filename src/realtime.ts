@@ -1,5 +1,12 @@
 import type { PresenceState } from './constants.js';
-import type { Conversation, Message, Reaction, ThreadSummary, UserStatus } from './models.js';
+import type {
+  Conversation,
+  Message,
+  Reaction,
+  ThreadSummary,
+  UserStatus,
+  WorkspaceDetail,
+} from './models.js';
 
 /**
  * Socket.IO contracts for the `/rt` namespace.
@@ -76,7 +83,15 @@ export interface ServerToClientEvents {
   ) => void;
   'conversation:upsert': (conversation: Conversation) => void;
   'conversation:remove': (payload: { id: string; workspaceId: string }) => void;
+  /** A member joined, changed role, or left (role null). */
   'member:update': (payload: { workspaceId: string; userId: string; role: string | null }) => void;
+  /** Workspace renamed/updated; sent to all members. */
+  'workspace:upsert': (workspace: Omit<WorkspaceDetail, 'role'>) => void;
+  /** You lost access (removed, left, or the workspace was deleted). */
+  'workspace:remove': (payload: {
+    workspaceId: string;
+    reason: 'removed' | 'left' | 'deleted';
+  }) => void;
   'notification:new': (payload: {
     id: string;
     type: string;

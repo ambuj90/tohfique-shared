@@ -5,3 +5,4 @@ export * from './realtime.js';
 export * from './schemas/common.js';
 export * from './schemas/auth.js';
 export * from './schemas/profile.js';
+export * from './schemas/workspace.js';

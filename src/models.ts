@@ -88,10 +88,54 @@ export interface Workspace {
   createdAt: string;
 }
 
+export interface WorkspaceSettings {
+  allowMemberInvites: boolean;
+  allowedEmailDomains: string[];
+  messageEditWindowMins: number;
+  fileMaxMb: number;
+}
+
+/** A workspace as seen by one of its members. */
+export interface WorkspaceDetail extends Workspace {
+  settings: WorkspaceSettings;
+  memberCount: number;
+  /** The caller's own role. */
+  role: WorkspaceRole;
+}
+
 export interface WorkspaceMembership {
   workspace: Workspace;
   role: WorkspaceRole;
   joinedAt: string;
+  memberCount: number;
+}
+
+export interface WorkspaceMemberInfo {
+  user: PublicUser & { email?: string };
+  role: WorkspaceRole;
+  joinedAt: string;
+}
+
+export interface InviteInfo {
+  id: string;
+  code: string;
+  url: string;
+  email: string | null;
+  role: WorkspaceRole;
+  uses: number;
+  maxUses: number;
+  expiresAt: string;
+  createdAt: string;
+  invitedBy: { id: string; name: string } | null;
+}
+
+/** Public preview shown on the invite landing page (no member data leaked). */
+export interface InvitePreview {
+  workspace: { name: string; slug: string; iconUrl: string | null; memberCount: number };
+  role: WorkspaceRole;
+  invitedBy: string | null;
+  email: string | null;
+  status: 'valid' | 'expired' | 'revoked' | 'used_up';
 }
 
 export interface Conversation {

@@ -12,6 +12,9 @@ import {
   setStatusSchema,
   changePasswordSchema,
   updatePreferencesSchema,
+  createWorkspaceSchema,
+  createInviteSchema,
+  updateWorkspaceSchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -110,6 +113,27 @@ describe('profile schemas', () => {
     });
     expect(
       updatePreferencesSchema.safeParse({ notifications: { defaultLevel: 'default' } }).success,
+    ).toBe(false);
+  });
+});
+
+describe('workspace schemas', () => {
+  it('rejects reserved slugs and normalises names', () => {
+    expect(createWorkspaceSchema.safeParse({ name: 'Acme', slug: 'admin' }).success).toBe(false);
+    expect(createWorkspaceSchema.parse({ name: '  Acme Inc ' })).toEqual({ name: 'Acme Inc' });
+  });
+
+  it('defaults invite options and never allows owner invites', () => {
+    expect(createInviteSchema.parse({})).toEqual({ role: 'member', maxUses: 25, expiresInDays: 7 });
+    expect(createInviteSchema.safeParse({ role: 'owner' }).success).toBe(false);
+  });
+
+  it('validates allowed email domains', () => {
+    expect(
+      updateWorkspaceSchema.safeParse({ settings: { allowedEmailDomains: ['acme.com'] } }).success,
+    ).toBe(true);
+    expect(
+      updateWorkspaceSchema.safeParse({ settings: { allowedEmailDomains: ['@acme'] } }).success,
     ).toBe(false);
   });
 });
