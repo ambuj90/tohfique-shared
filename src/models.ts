@@ -268,3 +268,26 @@ export interface Message {
   deletedAt: string | null;
   createdAt: string;
 }
+
+/** The caller's relationship to one thread. */
+export interface ThreadState {
+  following: boolean;
+  muted: boolean;
+  unreadCount: number;
+  lastReadReplyId: string | null;
+}
+
+/** A followed thread in the Threads inbox. */
+export interface ThreadListItem {
+  root: Message;
+  /** The newest replies (up to 2), oldest first. */
+  latestReplies: Message[];
+  conversation: {
+    id: string;
+    kind: ConversationKind;
+    /** Room name, circle name, or null for DMs (client derives the title). */
+    name: string | null;
+    visibility: RoomVisibility | null;
+  };
+  state: ThreadState;
+}

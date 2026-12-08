@@ -9,3 +9,4 @@ export * from './schemas/workspace.js';
 export * from './schemas/room.js';
 export * from './schemas/message.js';
 export * from './schemas/direct.js';
+export * from './schemas/thread.js';

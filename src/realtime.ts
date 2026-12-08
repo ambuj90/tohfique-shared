@@ -69,6 +69,13 @@ export interface ServerToClientEvents {
     mentionCount: number;
   }) => void;
   'thread:update': (payload: { rootId: string; conversationId: string } & ThreadSummary) => void;
+  /** Your unread count for one followed thread changed (sent to your own tabs). */
+  'thread:unread': (payload: {
+    rootId: string;
+    conversationId: string;
+    workspaceId: string;
+    unreadCount: number;
+  }) => void;
   'presence:update': (
     updates: Array<{
       userId: string;
