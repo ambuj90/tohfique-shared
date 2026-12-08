@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import {
+  hasWorkspaceRole,
+  isApiError,
+  loginSchema,
+  rtRoom,
+  signupSchema,
+  slugSchema,
+  timezoneSchema,
+  usernameSchema,
+} from '../src/index.js';
+
+describe('signupSchema', () => {
+  it('normalises email and username', () => {
+    const parsed = signupSchema.parse({
+      name: '  Ada Lovelace ',
+      username: 'Ada.L',
+      email: ' ADA@Example.COM ',
+      password: 'correct-horse',
+    });
+    expect(parsed.email).toBe('ada@example.com');
+    expect(parsed.username).toBe('ada.l');
+    expect(parsed.name).toBe('Ada Lovelace');
+  });
+
+  it('rejects short passwords and bad emails', () => {
+    const result = signupSchema.safeParse({
+      name: 'A',
+      username: 'abc',
+      email: 'not-an-email',
+      password: 'short',
+    });
+    expect(result.success).toBe(false);
+    const paths = result.error?.issues.map((i) => i.path.join('.'));
+    expect(paths).toEqual(expect.arrayContaining(['email', 'password']));
+  });
+});
+
+describe('field schemas', () => {
+  it('validates usernames', () => {
+    expect(usernameSchema.safeParse('good_name').success).toBe(true);
+    expect(usernameSchema.safeParse('-bad').success).toBe(false);
+    expect(usernameSchema.safeParse('ab').success).toBe(false);
+  });
+
+  it('validates slugs', () => {
+    expect(slugSchema.safeParse('design-team').success).toBe(true);
+    expect(slugSchema.safeParse('design--team').success).toBe(false);
+  });
+
+  it('validates timezones', () => {
+    expect(timezoneSchema.safeParse('Asia/Kolkata').success).toBe(true);
+    expect(timezoneSchema.safeParse('Mars/Olympus').success).toBe(false);
+  });
+
+  it('requires a password on login', () => {
+    expect(loginSchema.safeParse({ email: 'a@b.co', password: '' }).success).toBe(false);
+  });
+});
+
+describe('helpers', () => {
+  it('compares workspace roles', () => {
+    expect(hasWorkspaceRole('owner', 'admin')).toBe(true);
+    expect(hasWorkspaceRole('member', 'admin')).toBe(false);
+    expect(hasWorkspaceRole('admin', 'admin')).toBe(true);
+  });
+
+  it('detects error envelopes', () => {
+    expect(isApiError({ error: { code: 'NOT_FOUND', message: 'x' } })).toBe(true);
+    expect(isApiError({ data: 1 })).toBe(false);
+    expect(isApiError(null)).toBe(false);
+  });
+
+  it('builds room names', () => {
+    expect(rtRoom.conversation('abc')).toBe('conv:abc');
+  });
+});
