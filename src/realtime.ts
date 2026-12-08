@@ -1,7 +1,9 @@
 import type { PresenceState } from './constants.js';
 import type {
+  AppNotification,
   Conversation,
   Message,
+  PublicUser,
   Reaction,
   ThreadSummary,
   UserStatus,
@@ -28,6 +30,8 @@ export interface SendMessagePayload {
 
 export interface ClientToServerEvents {
   'workspace:focus': (payload: { workspaceId: string }, ack?: Ack) => void;
+  /** This tab has been idle (no input) for a while, or became active again. */
+  'presence:idle': (payload: { idle: boolean }) => void;
   'conversation:open': (payload: { conversationId: string }, ack?: Ack) => void;
   'conversation:close': (payload: { conversationId: string }) => void;
   'message:send': (payload: SendMessagePayload, ack: Ack<Message>) => void;
@@ -76,6 +80,12 @@ export interface ServerToClientEvents {
     workspaceId: string;
     unreadCount: number;
   }) => void;
+  /** A notification for you (mention, Direct message, thread reply). */
+  'notification:new': (payload: { notification: AppNotification; unreadCount: number }) => void;
+  /** Your unread notification count changed (read elsewhere). */
+  'notification:count': (payload: { workspaceId: string; unreadCount: number }) => void;
+  /** Someone's public profile changed (name, avatar, status). */
+  'user:update': (user: PublicUser) => void;
   'presence:update': (
     updates: Array<{
       userId: string;
@@ -94,15 +104,6 @@ export interface ServerToClientEvents {
   'workspace:remove': (payload: {
     workspaceId: string;
     reason: 'removed' | 'left' | 'deleted';
-  }) => void;
-  'notification:new': (payload: {
-    id: string;
-    type: string;
-    workspaceId: string;
-    conversationId: string | null;
-    messageId: string | null;
-    actorId: string | null;
-    createdAt: string;
   }) => void;
 }
 

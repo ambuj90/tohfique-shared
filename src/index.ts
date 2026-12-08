@@ -12,3 +12,4 @@ export * from './schemas/direct.js';
 export * from './schemas/thread.js';
 export * from './schemas/file.js';
 export * from './schemas/search.js';
+export * from './schemas/notification.js';

@@ -3,6 +3,7 @@ import type {
   ConversationKind,
   ConversationMemberRole,
   Density,
+  NotificationType,
   NotifyLevel,
   PresenceState,
   RoomVisibility,
@@ -323,4 +324,23 @@ export interface SearchResults {
   files: WorkspaceFile[];
   /** Profiles referenced by the message hits. */
   users: PublicUser[];
+}
+
+/** An item in your Inbox. */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  workspaceId: string;
+  conversationId: string;
+  conversationKind: ConversationKind;
+  /** Room or circle name; null for DMs (derive from the actor). */
+  conversationName: string | null;
+  messageId: string;
+  /** Thread root when the message is a reply. */
+  rootId: string | null;
+  actorId: string;
+  /** Plain-text excerpt of the message. */
+  preview: string;
+  readAt: string | null;
+  createdAt: string;
 }
