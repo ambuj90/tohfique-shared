@@ -215,8 +215,11 @@ export interface Reaction {
   count: number;
 }
 
+export type FileKind = 'image' | 'video' | 'audio' | 'pdf' | 'document' | 'archive' | 'other';
+
 export interface Attachment {
   id: string;
+  kind: FileKind;
   originalName: string;
   mimeType: string;
   sizeBytes: number;
@@ -224,6 +227,14 @@ export interface Attachment {
   thumbnailUrl: string | null;
   width: number | null;
   height: number | null;
+}
+
+/** A shared file in the workspace Files view. */
+export interface WorkspaceFile extends Attachment {
+  uploaderId: string;
+  conversationId: string;
+  messageId: string;
+  createdAt: string;
 }
 
 export interface ThreadSummary {
