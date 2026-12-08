@@ -17,6 +17,9 @@ import {
   updateWorkspaceSchema,
   createRoomSchema,
   updateRoomSchema,
+  sendMessageSchema,
+  parseMentions,
+  emojiSchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -156,5 +159,34 @@ describe('room schemas', () => {
   it('rejects empty updates', () => {
     expect(updateRoomSchema.safeParse({}).success).toBe(false);
     expect(updateRoomSchema.safeParse({ topic: '' }).success).toBe(true);
+  });
+});
+
+describe('messages', () => {
+  it('normalises text and requires content', () => {
+    expect(sendMessageSchema.parse({ clientId: 'abcdefgh1', text: 'hi\r\nthere  \n' })).toEqual({
+      clientId: 'abcdefgh1',
+      text: 'hi\nthere',
+      attachmentIds: [],
+      parentId: null,
+    });
+    expect(sendMessageSchema.safeParse({ clientId: 'abcdefgh1', text: '   ' }).success).toBe(false);
+    expect(sendMessageSchema.safeParse({ clientId: 'x', text: 'hi' }).success).toBe(false);
+  });
+
+  it('parses mentions but not emails or code', () => {
+    expect(parseMentions('hey @Ada and @bob.k, cc @here — mail a@b.co `@notme`')).toEqual({
+      usernames: ['ada', 'bob.k'],
+      here: true,
+      room: false,
+    });
+    expect(parseMentions('@everyone ```@nope```').room).toBe(true);
+    expect(parseMentions('@everyone ```@nope```').usernames).toEqual([]);
+  });
+
+  it('accepts emoji and shortcodes only', () => {
+    expect(emojiSchema.safeParse('👍').success).toBe(true);
+    expect(emojiSchema.safeParse(':party_parrot:').success).toBe(true);
+    expect(emojiSchema.safeParse('<b>').success).toBe(false);
   });
 });

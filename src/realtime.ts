@@ -35,7 +35,7 @@ export interface ClientToServerEvents {
     payload: { messageId: string; emoji: string; op: 'add' | 'remove' },
     ack?: Ack,
   ) => void;
-  'message:read': (payload: { conversationId: string; messageId: string }) => void;
+  'message:read': (payload: { conversationId: string; messageId: string }, ack?: Ack) => void;
   'typing:start': (payload: { conversationId: string; parentId?: string | null }) => void;
   'typing:stop': (payload: { conversationId: string; parentId?: string | null }) => void;
   'presence:heartbeat': () => void;
@@ -46,12 +46,8 @@ export interface ServerToClientEvents {
   'session:ready': (payload: { userId: string; socketId: string }) => void;
   'auth:expired': () => void;
   'message:new': (message: Message) => void;
-  'message:update': (payload: {
-    id: string;
-    conversationId: string;
-    text: string;
-    editedAt: string;
-  }) => void;
+  /** An edited message (full copy so mentions stay in sync). */
+  'message:update': (message: Message) => void;
   'message:delete': (payload: {
     id: string;
     conversationId: string;
