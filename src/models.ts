@@ -164,6 +164,36 @@ export interface ConversationMembershipState {
   starred: boolean;
 }
 
+/** A room in a list: the room plus the caller's membership state (null if not joined). */
+export interface RoomSummary extends Conversation {
+  kind: 'room';
+  memberCount: number;
+  isDefault: boolean;
+  membership: ConversationMembershipState | null;
+}
+
+/** Full room view with the caller's permissions resolved by the server. */
+export interface RoomDetail extends RoomSummary {
+  createdBy: string;
+  permissions: {
+    canPost: boolean;
+    canEdit: boolean;
+    /** Add people: any member of a public room; managers/admins for private rooms. */
+    canAddMembers: boolean;
+    /** Remove people or change managers. */
+    canManageMembers: boolean;
+    canArchive: boolean;
+    canDelete: boolean;
+    canLeave: boolean;
+  };
+}
+
+export interface RoomMemberInfo {
+  user: PublicUser;
+  role: ConversationMemberRole;
+  joinedAt: string;
+}
+
 export interface Reaction {
   emoji: string;
   userIds: string[];
@@ -187,8 +217,26 @@ export interface ThreadSummary {
   participantIds: string[];
 }
 
+/** Structured payload of system messages (joins, renames, …), rendered by the client. */
+export interface SystemEvent {
+  event:
+    | 'room_created'
+    | 'joined'
+    | 'left'
+    | 'added'
+    | 'removed'
+    | 'renamed'
+    | 'topic_changed'
+    | 'description_changed'
+    | 'archived'
+    | 'unarchived';
+  data?: Record<string, string | string[] | null>;
+}
+
 export interface Message {
   id: string;
+  /** Present when type === 'system'. */
+  system?: SystemEvent;
   clientId: string | null;
   workspaceId: string;
   conversationId: string;

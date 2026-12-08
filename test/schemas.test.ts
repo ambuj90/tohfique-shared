@@ -15,6 +15,8 @@ import {
   createWorkspaceSchema,
   createInviteSchema,
   updateWorkspaceSchema,
+  createRoomSchema,
+  updateRoomSchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -135,5 +137,24 @@ describe('workspace schemas', () => {
     expect(
       updateWorkspaceSchema.safeParse({ settings: { allowedEmailDomains: ['@acme'] } }).success,
     ).toBe(false);
+  });
+});
+
+describe('room schemas', () => {
+  it('defaults to a public room and requires a real name', () => {
+    expect(createRoomSchema.parse({ name: ' Launch plans ' })).toEqual({
+      name: 'Launch plans',
+      visibility: 'public',
+      topic: '',
+      description: '',
+      memberIds: [],
+    });
+    expect(createRoomSchema.safeParse({ name: '---' }).success).toBe(false);
+    expect(createRoomSchema.safeParse({ name: 'ok', memberIds: ['nope'] }).success).toBe(false);
+  });
+
+  it('rejects empty updates', () => {
+    expect(updateRoomSchema.safeParse({}).success).toBe(false);
+    expect(updateRoomSchema.safeParse({ topic: '' }).success).toBe(true);
   });
 });
