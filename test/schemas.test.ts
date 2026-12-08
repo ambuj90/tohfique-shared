@@ -8,6 +8,10 @@ import {
   slugSchema,
   timezoneSchema,
   usernameSchema,
+  updateProfileSchema,
+  setStatusSchema,
+  changePasswordSchema,
+  updatePreferencesSchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -73,5 +77,39 @@ describe('helpers', () => {
 
   it('builds room names', () => {
     expect(rtRoom.conversation('abc')).toBe('conv:abc');
+  });
+});
+
+describe('profile schemas', () => {
+  it('rejects an empty profile update', () => {
+    expect(updateProfileSchema.safeParse({}).success).toBe(false);
+    expect(updateProfileSchema.safeParse({ bio: 'Hi' }).success).toBe(true);
+  });
+
+  it('defaults status fields and validates duration', () => {
+    expect(setStatusSchema.parse({ text: 'Lunch' })).toEqual({
+      emoji: null,
+      text: 'Lunch',
+      duration: null,
+    });
+    expect(setStatusSchema.safeParse({ duration: 'forever' }).success).toBe(false);
+  });
+
+  it('requires a different new password', () => {
+    const r = changePasswordSchema.safeParse({
+      currentPassword: 'samesame1',
+      newPassword: 'samesame1',
+    });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(['newPassword']);
+  });
+
+  it('accepts partial nested preferences', () => {
+    expect(updatePreferencesSchema.parse({ notifications: { sound: false } })).toEqual({
+      notifications: { sound: false },
+    });
+    expect(
+      updatePreferencesSchema.safeParse({ notifications: { defaultLevel: 'default' } }).success,
+    ).toBe(false);
   });
 });

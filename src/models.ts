@@ -58,6 +58,27 @@ export interface SelfUser extends PublicUser {
   createdAt: string;
 }
 
+/** Returned by signup, login and refresh. The refresh token travels as an httpOnly cookie. */
+export interface AuthResult {
+  accessToken: string;
+  /** Seconds until the access token expires. */
+  expiresIn: number;
+  user: SelfUser;
+}
+
+/** A signed-in device, as listed in account settings. */
+export interface SessionInfo {
+  id: string;
+  current: boolean;
+  userAgent: string;
+  /** Human-friendly label such as "Chrome on macOS". */
+  device: string;
+  ip: string;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+}
+
 export interface Workspace {
   id: string;
   name: string;
