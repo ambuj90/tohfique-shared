@@ -14,4 +14,5 @@ export * from './schemas/file.js';
 export * from './schemas/search.js';
 export * from './schemas/notification.js';
 export * from './schemas/reminder.js';
+export * from './schemas/webhook.js';
 export * from './schemas/admin.js';

@@ -281,6 +281,35 @@ export interface Message {
   editedAt: string | null;
   deletedAt: string | null;
   createdAt: string;
+  /** Set when an integration posted the message (e.g. an incoming webhook). */
+  via?: MessageVia | null;
+}
+
+/** The integration that posted a message. `authorId` is the person who set it up. */
+export interface MessageVia {
+  kind: 'webhook';
+  id: string;
+  name: string;
+}
+
+/** An incoming webhook for a room. The secret URL is shown only once, when created. */
+export interface IncomingWebhook {
+  id: string;
+  conversationId: string;
+  name: string;
+  /** Last 4 characters of the secret, to tell webhooks apart. */
+  tokenHint: string;
+  createdBy: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  useCount: number;
+}
+
+/** Returned once on creation: the webhook and its secret path. */
+export interface IncomingWebhookCreated {
+  webhook: IncomingWebhook;
+  /** Path under the API origin, e.g. `/api/v1/hooks/whk_…`. Keep it secret. */
+  path: string;
 }
 
 /** The caller's relationship to one thread. */
@@ -382,6 +411,8 @@ export const AUDIT_ACTIONS = [
   'room.deleted',
   'room.member_removed',
   'message.moderated',
+  'webhook.created',
+  'webhook.revoked',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -390,7 +421,7 @@ export interface AuditEntry {
   id: string;
   action: AuditAction;
   actorId: string;
-  targetType: 'workspace' | 'member' | 'invite' | 'room' | 'message' | null;
+  targetType: 'workspace' | 'member' | 'invite' | 'room' | 'message' | 'webhook' | null;
   targetId: string | null;
   /** Small, non-sensitive details (e.g. the new role, changed setting names). */
   meta: Record<string, unknown>;
