@@ -385,6 +385,18 @@ export interface Message {
   via?: MessageVia | null;
   /** Set when the message is an approval request. */
   approval?: ApprovalInfo | null;
+  /** Set when the message is a scheduled meeting. */
+  meeting?: MeetingInfo | null;
+}
+
+/** A meeting scheduled in a conversation. Joining uses the conversation's call. */
+export interface MeetingInfo {
+  title: string;
+  startsAt: string;
+  durationMins: number;
+  /** People invited (others in the conversation). */
+  inviteeIds: string[];
+  cancelledAt: string | null;
 }
 
 export type ApprovalStatus = 'pending' | 'approved' | 'declined' | 'withdrawn';
