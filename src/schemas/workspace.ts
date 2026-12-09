@@ -53,6 +53,7 @@ export const updateWorkspaceSchema = z
         allowedEmailDomains: z.array(domainSchema).max(20),
         messageEditWindowMins: z.number().int().min(0).max(10_080),
         fileMaxMb: z.number().int().min(1).max(1024),
+        aiAnswers: z.boolean(),
       })
       .partial(),
   })
