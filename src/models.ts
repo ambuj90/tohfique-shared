@@ -125,6 +125,21 @@ export interface AskSource {
   excerpt: string;
 }
 
+/** An AI summary of a thread or of unread messages. Not stored. */
+export interface AiSummary {
+  kind: 'thread' | 'catch_up';
+  /** Plain text: a few short "- " bullet lines. Empty when there was nothing to summarise. */
+  summary: string;
+  /** Messages read to write it. */
+  messageCount: number;
+  /** Time span covered, or null when there was nothing to summarise. */
+  from: string | null;
+  to: string | null;
+  /** False when there was nothing to summarise (the AI provider was not called). */
+  summarised: boolean;
+  remainingToday: number;
+}
+
 export interface AskAnswer {
   /** Plain text with [n] references to `sources`. */
   answer: string;
