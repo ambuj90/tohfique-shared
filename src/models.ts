@@ -182,6 +182,8 @@ export interface InviteInfo {
   expiresAt: string;
   createdAt: string;
   invitedBy: { id: string; name: string } | null;
+  /** Guest invites: the rooms they'll join. */
+  rooms?: Array<{ id: string; name: string }>;
 }
 
 /** Public preview shown on the invite landing page (no member data leaked). */

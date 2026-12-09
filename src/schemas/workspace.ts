@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LIMITS } from '../constants.js';
-import { emailSchema, slugSchema } from './common.js';
+import { emailSchema, objectIdSchema, slugSchema } from './common.js';
 
 const workspaceName = z
   .string()
@@ -65,14 +65,33 @@ export type UpdateWorkspaceInput = z.infer<typeof updateWorkspaceSchema>;
 export const ASSIGNABLE_ROLES = ['member', 'admin'] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
-/** POST /workspaces/:id/invites — omit emails for a shareable link. */
-export const createInviteSchema = z.object({
-  emails: z.array(emailSchema).max(50).optional(),
-  role: z.enum(ASSIGNABLE_ROLES).default('member'),
-  /** Link invites only: how many people can use it. */
-  maxUses: z.number().int().min(1).max(1000).default(25),
-  expiresInDays: z.number().int().min(1).max(30).default(7),
-});
+/** Most rooms a guest can be invited into at once. */
+export const GUEST_MAX_ROOMS = 10;
+
+/**
+ * POST /workspaces/:id/invites — omit emails for a shareable link.
+ * Guests (admins only): email invites only, into the rooms in `roomIds`.
+ */
+export const createInviteSchema = z
+  .object({
+    emails: z.array(emailSchema).max(50).optional(),
+    role: z.enum([...ASSIGNABLE_ROLES, 'guest']).default('member'),
+    /** Guest invites only: the rooms they'll be able to see. */
+    roomIds: z.array(objectIdSchema).max(GUEST_MAX_ROOMS).default([]),
+    /** Link invites only: how many people can use it. */
+    maxUses: z.number().int().min(1).max(1000).default(25),
+    expiresInDays: z.number().int().min(1).max(30).default(7),
+  })
+  .superRefine((v, ctx) => {
+    if (v.role === 'guest') {
+      if (!v.emails?.length)
+        ctx.addIssue({ code: 'custom', path: ['emails'], message: 'Invite guests by email' });
+      if (!v.roomIds.length)
+        ctx.addIssue({ code: 'custom', path: ['roomIds'], message: 'Pick at least one room' });
+    } else if (v.roomIds.length) {
+      ctx.addIssue({ code: 'custom', path: ['roomIds'], message: 'Rooms are only for guests' });
+    }
+  });
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 
 export const updateMemberRoleSchema = z.object({ role: z.enum(ASSIGNABLE_ROLES) });
