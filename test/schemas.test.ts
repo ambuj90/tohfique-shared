@@ -131,7 +131,12 @@ describe('workspace schemas', () => {
   });
 
   it('defaults invite options and never allows owner invites', () => {
-    expect(createInviteSchema.parse({})).toEqual({ role: 'member', maxUses: 25, expiresInDays: 7 });
+    expect(createInviteSchema.parse({})).toEqual({
+      role: 'member',
+      roomIds: [],
+      maxUses: 25,
+      expiresInDays: 7,
+    });
     expect(createInviteSchema.safeParse({ role: 'owner' }).success).toBe(false);
   });
 
