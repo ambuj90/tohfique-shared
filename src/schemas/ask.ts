@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { objectIdSchema } from './common.js';
 
 export const AI_LIMITS = {
   /** Questions per person per day (UTC). */
@@ -22,3 +23,7 @@ export const askSchema = z.object({
     .max(AI_LIMITS.questionMax, `Keep questions under ${AI_LIMITS.questionMax} characters`),
 });
 export type AskInput = z.infer<typeof askSchema>;
+
+/** "Catch me up": optionally from where you were when you opened the conversation. */
+export const catchUpSchema = z.object({ afterMessageId: objectIdSchema.nullish() });
+export type CatchUpInput = z.infer<typeof catchUpSchema>;
