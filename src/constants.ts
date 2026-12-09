@@ -38,6 +38,7 @@ export const NOTIFICATION_TYPES = [
   'room_activity',
   'invite',
   'reminder',
+  'approval',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

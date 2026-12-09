@@ -6,7 +6,7 @@ export const listNotificationsQuerySchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  type: z.enum(['mention', 'dm', 'thread_reply', 'reminder']).optional(),
+  type: z.enum(['mention', 'dm', 'thread_reply', 'reminder', 'approval']).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(30),
   before: z.iso.datetime().optional(),
 });
