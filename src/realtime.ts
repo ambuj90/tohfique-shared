@@ -8,6 +8,7 @@ import type {
   ThreadSummary,
   UserStatus,
   WorkspaceDetail,
+  CallState,
 } from './models.js';
 
 /**
@@ -94,6 +95,8 @@ export interface ServerToClientEvents {
       lastSeenAt: string | null;
     }>,
   ) => void;
+  /** A call in a conversation started, changed (people joined/left) or ended (call null). */
+  'call:update': (payload: { conversationId: string; call: CallState | null }) => void;
   'conversation:upsert': (conversation: Conversation) => void;
   'conversation:remove': (payload: { id: string; workspaceId: string }) => void;
   /** A member joined, changed role, or left (role null). */

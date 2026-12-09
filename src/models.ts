@@ -125,6 +125,33 @@ export interface AskSource {
   excerpt: string;
 }
 
+/** A huddle (audio first) or meeting (video first). Both can share screens. */
+export type CallMode = 'huddle' | 'meeting';
+
+/** A live call in a conversation. */
+export interface CallState {
+  conversationId: string;
+  mode: CallMode;
+  startedBy: string;
+  startedAt: string;
+  /** People in the call right now. */
+  participantIds: string[];
+}
+
+/** What the app needs to connect to a call. The token is short-lived and for this call only. */
+export interface CallJoin {
+  /** LiveKit server URL (wss://…). */
+  url: string;
+  token: string;
+  call: CallState;
+}
+
+/** Calls in a workspace: whether they're set up, and which are live (that you can see). */
+export interface WorkspaceCalls {
+  configured: boolean;
+  active: CallState[];
+}
+
 /** An AI summary of a thread or of unread messages. Not stored. */
 export interface AiSummary {
   kind: 'thread' | 'catch_up';
