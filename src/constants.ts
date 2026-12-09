@@ -37,6 +37,7 @@ export const NOTIFICATION_TYPES = [
   'thread_reply',
   'room_activity',
   'invite',
+  'reminder',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
