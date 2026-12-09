@@ -21,6 +21,7 @@ import {
   parseMentions,
   emojiSchema,
   createCircleSchema,
+  analyticsQuerySchema,
 } from '../src/index.js';
 
 describe('signupSchema', () => {
@@ -204,5 +205,21 @@ describe('circles', () => {
       createCircleSchema.safeParse({ memberIds: Array.from({ length: 15 }, (_, i) => id(i + 1)) })
         .success,
     ).toBe(false);
+  });
+});
+
+describe('analyticsQuerySchema', () => {
+  it('defaults to 30 days in UTC and coerces query strings', () => {
+    expect(analyticsQuerySchema.parse({})).toEqual({ days: 30, tz: 'UTC' });
+    expect(analyticsQuerySchema.parse({ days: '7', tz: 'Asia/Kolkata' })).toEqual({
+      days: 7,
+      tz: 'Asia/Kolkata',
+    });
+  });
+
+  it('rejects unsupported periods and unknown timezones', () => {
+    expect(analyticsQuerySchema.safeParse({ days: '45' }).success).toBe(false);
+    expect(analyticsQuerySchema.safeParse({ days: '0' }).success).toBe(false);
+    expect(analyticsQuerySchema.safeParse({ tz: 'Mars/Olympus' }).success).toBe(false);
   });
 });

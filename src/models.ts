@@ -383,3 +383,31 @@ export interface WorkspaceStats {
   files: { count: number; bytes: number };
   topRooms: Array<{ id: string; name: string; messages: number }>;
 }
+
+/**
+ * Advanced workspace analytics for admins. Aggregate counts only: never message
+ * content, and never per-person figures.
+ */
+export interface WorkspaceAnalytics {
+  range: { days: number; from: string; to: string; tz: string };
+  /** Totals for the selected period, with the same-length period before it for comparison. */
+  summary: {
+    messages: number;
+    messagesPrev: number;
+    activeMembers: number;
+    activeMembersPrev: number;
+    /** Average number of members who sent at least one message per day. */
+    avgDailyActive: number;
+    reactions: number;
+    filesShared: number;
+  };
+  perDay: Array<{ date: string; messages: number; activeMembers: number }>;
+  /** heatmap[day][hour]: messages by weekday (0 = Sunday) and hour, in `range.tz`. */
+  heatmap: number[][];
+  /** Where conversations happen: message counts by conversation kind. */
+  channels: { rooms: number; direct: number; circles: number };
+  threads: { replies: number; activeThreads: number; avgRepliesPerThread: number };
+  /** Busiest rooms in the period, with the previous period for a trend. */
+  topRooms: Array<{ id: string; name: string; messages: number; messagesPrev: number }>;
+  files: Array<{ kind: string; count: number; bytes: number }>;
+}
