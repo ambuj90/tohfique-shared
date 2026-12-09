@@ -96,6 +96,43 @@ export interface WorkspaceSettings {
   allowedEmailDomains: string[];
   messageEditWindowMins: number;
   fileMaxMb: number;
+  /** Admins opt in: lets members ask questions answered from their readable messages. */
+  aiAnswers: boolean;
+}
+
+/** Whether "Ask" can be used right now in a workspace, for the caller. */
+export interface AskStatus {
+  /** The server has an AI provider key. */
+  configured: boolean;
+  /** An admin turned AI answers on for this workspace. */
+  enabled: boolean;
+  /** Questions the caller has left today (UTC). */
+  remainingToday: number;
+}
+
+/** A message an answer was based on. */
+export interface AskSource {
+  /** The number used in the answer, e.g. [2]. */
+  n: number;
+  messageId: string;
+  conversationId: string;
+  conversationKind: ConversationKind;
+  /** Room or circle name; null for DMs. */
+  conversationName: string | null;
+  rootId: string | null;
+  authorId: string;
+  createdAt: string;
+  excerpt: string;
+}
+
+export interface AskAnswer {
+  /** Plain text with [n] references to `sources`. */
+  answer: string;
+  /** Only the sources the answer cites, in order of first use. */
+  sources: AskSource[];
+  /** False when nothing relevant was found (the AI provider was not called). */
+  answered: boolean;
+  remainingToday: number;
 }
 
 /** A workspace as seen by one of its members. */
