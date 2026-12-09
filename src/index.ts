@@ -17,4 +17,5 @@ export * from './schemas/reminder.js';
 export * from './schemas/webhook.js';
 export * from './schemas/ask.js';
 export * from './schemas/call.js';
+export * from './schemas/scheduled.js';
 export * from './schemas/admin.js';

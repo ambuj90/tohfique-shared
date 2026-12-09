@@ -125,6 +125,25 @@ export interface AskSource {
   excerpt: string;
 }
 
+/** A message you scheduled to post later (once or repeating). Only you see it. */
+export interface ScheduledMessage {
+  id: string;
+  workspaceId: string;
+  conversationId: string;
+  conversationKind: ConversationKind;
+  /** Room or circle name; null for DMs. */
+  conversationName: string | null;
+  text: string;
+  /** When it posts next. */
+  sendAt: string;
+  repeat: 'none' | 'daily' | 'weekdays' | 'weekly';
+  timezone: string;
+  lastSentAt: string | null;
+  /** Why it stopped (e.g. you can no longer post there); null while active. */
+  pausedReason: string | null;
+  createdAt: string;
+}
+
 /** A huddle (audio first) or meeting (video first). Both can share screens. */
 export type CallMode = 'huddle' | 'meeting';
 
