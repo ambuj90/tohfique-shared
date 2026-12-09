@@ -19,4 +19,5 @@ export * from './schemas/ask.js';
 export * from './schemas/call.js';
 export * from './schemas/scheduled.js';
 export * from './schemas/approval.js';
+export * from './schemas/meeting.js';
 export * from './schemas/admin.js';
