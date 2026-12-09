@@ -7,6 +7,8 @@ export const AI_LIMITS = {
   perWorkspacePerDay: 200,
   /** Messages given to the model as sources for one answer. */
   maxSources: 20,
+  /** Most messages read for one summary (newest kept). */
+  maxSummaryMessages: 150,
   questionMin: 3,
   questionMax: 300,
 } as const;
