@@ -383,6 +383,20 @@ export interface Message {
   createdAt: string;
   /** Set when an integration posted the message (e.g. an incoming webhook). */
   via?: MessageVia | null;
+  /** Set when the message is an approval request. */
+  approval?: ApprovalInfo | null;
+}
+
+export type ApprovalStatus = 'pending' | 'approved' | 'declined' | 'withdrawn';
+
+/** An approval request on a message: any named approver decides; the first decision is final. */
+export interface ApprovalInfo {
+  approverIds: string[];
+  status: ApprovalStatus;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  /** Optional note from the person who decided. */
+  note: string | null;
 }
 
 /** The integration that posted a message. `authorId` is the person who set it up. */
