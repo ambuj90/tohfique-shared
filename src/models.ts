@@ -329,6 +329,28 @@ export interface SearchResults {
 }
 
 /** An item in your Inbox. */
+/** A personal reminder about a message ("Remind me in 1 hour"). Only its owner sees it. */
+export interface MessageReminder {
+  id: string;
+  workspaceId: string;
+  conversationId: string;
+  conversationKind: ConversationKind;
+  /** Room or circle name; null for DMs. */
+  conversationName: string | null;
+  messageId: string;
+  /** Thread root when the message is a reply. */
+  rootId: string | null;
+  /** Who wrote the message. */
+  authorId: string;
+  /** Plain-text excerpt; empty when the message was deleted. */
+  preview: string;
+  messageDeleted: boolean;
+  remindAt: string;
+  /** When it went off; null while upcoming. */
+  firedAt: string | null;
+  createdAt: string;
+}
+
 export interface AppNotification {
   id: string;
   type: NotificationType;
