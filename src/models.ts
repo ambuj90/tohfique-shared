@@ -274,11 +274,45 @@ export interface ConversationMembershipState {
 }
 
 /** A room in a list: the room plus the caller's membership state (null if not joined). */
+/** A workspace a shared room is connected to. */
+export interface SharedWorkspace {
+  id: string;
+  name: string;
+  /** The workspace that owns the room (it created it and can't be disconnected). */
+  isHost: boolean;
+}
+
 export interface RoomSummary extends Conversation {
   kind: 'room';
   memberCount: number;
   isDefault: boolean;
   membership: ConversationMembershipState | null;
+  /**
+   * Set when the room is shared between workspaces: every connected
+   * workspace, host first. Null (or missing on older servers) when not shared.
+   */
+  shared?: SharedWorkspace[] | null;
+}
+
+/** A one-time code that lets another workspace's admin connect to a room. */
+export interface SharedRoomInvite {
+  code: string;
+  expiresAt: string;
+}
+
+/** What someone sees before accepting a shared room invite. */
+export interface SharedRoomInvitePreview {
+  roomName: string;
+  roomTopic: string;
+  hostWorkspaceName: string;
+  expiresAt: string;
+}
+
+/** The result of accepting: where the room now lives for the accepting workspace. */
+export interface SharedRoomAccepted {
+  roomId: string;
+  workspaceId: string;
+  workspaceSlug: string;
 }
 
 /** Full room view with the caller's permissions resolved by the server. */
@@ -294,6 +328,13 @@ export interface RoomDetail extends RoomSummary {
     canArchive: boolean;
     canDelete: boolean;
     canLeave: boolean;
+    /** Create share invites and disconnect workspaces (host workspace admins). Missing on older servers. */
+    canShare?: boolean;
+    /**
+     * Workspace ids the caller may disconnect: all partners for host admins,
+     * their own workspace for a partner's admins.
+     */
+    canDisconnect?: string[];
   };
 }
 
@@ -365,7 +406,9 @@ export interface SystemEvent {
     | 'description_changed'
     | 'archived'
     | 'unarchived'
-    | 'circle_created';
+    | 'circle_created'
+    | 'shared_connected'
+    | 'shared_disconnected';
   data?: Record<string, string | string[] | null>;
 }
 
