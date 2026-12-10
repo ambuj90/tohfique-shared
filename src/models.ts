@@ -306,6 +306,10 @@ export interface SharedRoomInvitePreview {
   roomTopic: string;
   hostWorkspaceName: string;
   expiresAt: string;
+  /** The room's own workspace: it can't be connected to its own room. Missing on older servers. */
+  hostWorkspaceId?: string;
+  /** Workspaces already connected to the room. Missing on older servers. */
+  connectedWorkspaceIds?: string[];
 }
 
 /** The result of accepting: where the room now lives for the accepting workspace. */
