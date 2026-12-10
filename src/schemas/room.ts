@@ -53,3 +53,12 @@ export const browseRoomsQuerySchema = z.object({
     .transform((v) => v === 'true'),
 });
 export type BrowseRoomsQuery = z.infer<typeof browseRoomsQuerySchema>;
+
+/** Accept a shared room invite into one of your workspaces (you must be its admin). */
+export const acceptSharedRoomSchema = z.object({
+  workspaceId: objectIdSchema,
+});
+export type AcceptSharedRoomInput = z.infer<typeof acceptSharedRoomSchema>;
+
+/** Share invite codes: url-safe, fixed length. */
+export const sharedRoomCodeSchema = z.string().regex(/^[A-Za-z0-9_-]{20,64}$/);
