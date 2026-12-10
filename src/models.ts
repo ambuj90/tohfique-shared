@@ -108,6 +108,12 @@ export interface AskStatus {
   enabled: boolean;
   /** Questions the caller has left today (UTC). */
   remainingToday: number;
+  /**
+   * False while the AI provider is refusing requests for an account reason
+   * (no credit, revoked key), so the app can say so instead of failing.
+   * Missing from older servers: treat as available.
+   */
+  available?: boolean;
 }
 
 /** A message an answer was based on. */
